@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Money">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Money App</title>
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b1020;--card:#151b2e;--card2:#1c2440;--text:#eef1f8;--muted:#8a93a8;--line:rgba(255,255,255,.08);
+        --exp:#f97066;--inc:#34d399;--save:#818cf8;--warn:#fbbf24;--accent:var(--exp)}
+  @media (prefers-color-scheme:light){:root{--bg:#f3f5fa;--card:#fff;--card2:#eef1f7;--text:#111827;--muted:#6b7280;--line:rgba(0,0,0,.08)}}
+  *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans Thai',system-ui,sans-serif}
+  html,body{height:100%;overflow:hidden}
+  #app{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .wrap{padding:calc(14px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));max-width:520px;margin:auto}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .muted{color:var(--muted)} .sm{font-size:13px}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  header h1{font-size:22px} .sync{font-size:12px;color:var(--muted)}
+  .card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px}
+  .hero .big{font-size:36px;font-weight:700;letter-spacing:-.5px;margin:4px 0 2px}
+  .hero .row{display:flex;gap:10px;margin-top:14px}
+  .pill{flex:1;background:var(--card2);border-radius:14px;padding:10px 12px}
+  .pill b{display:block;font-size:17px}
+  .inc{color:var(--inc)} .exp{color:var(--exp)} .save{color:var(--save)}
+  h2{font-size:15px;font-weight:600;margin:4px 2px 10px;display:flex;justify-content:space-between}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;background:var(--card);border-radius:999px;padding:9px 14px;font-size:14px;white-space:nowrap;border:1px solid var(--line)}
+  .chip:active{transform:scale(.96)}
+  .bar{height:8px;border-radius:9px;background:var(--card2);overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;border-radius:9px;background:var(--inc);transition:width .4s}
+  .budget{margin-bottom:12px}.budget:last-child{margin-bottom:0}
+  .budget .top{display:flex;justify-content:space-between;font-size:14px}
+  .item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .item:last-child{border:0}
+  .ico{width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:20px;flex:none}
+  .item .mid{flex:1;min-width:0}.item .mid div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .amt{font-weight:600;text-align:right}
+  .del{display:none;background:var(--exp);color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;margin-left:8px}
+  .item.open .del{display:block}
+  .empty{text-align:center;padding:18px 0;color:var(--muted)}
+  .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));
+       width:68px;height:68px;border-radius:50%;background:var(--exp);color:#fff;font-size:36px;
+       box-shadow:0 10px 30px rgba(249,112,102,.45);z-index:5}
+  /* sheet */
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.2s;z-index:9}
+  .sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:auto;background:var(--card);border-radius:26px 26px 0 0;
+         padding:10px 16px calc(14px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;z-index:10;
+         max-height:94vh;overflow-y:auto}
+  body.sheet-open .scrim{opacity:1;pointer-events:auto} body.sheet-open .sheet{transform:none;visibility:visible;transition:transform .25s ease}
+  .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+  .seg{display:flex;background:var(--card2);border-radius:14px;padding:4px;margin-bottom:12px}
+  .seg button{flex:1;padding:9px 0;border-radius:11px;font-weight:600;color:var(--muted)}
+  .seg button.on{background:var(--accent);color:#fff}
+  .amount{text-align:center;font-size:44px;font-weight:700;color:var(--accent);min-height:58px}
+  .amount small{font-size:22px;color:var(--muted);margin-right:4px}
+  .work{text-align:center;font-size:13px;color:var(--muted);min-height:18px;margin-bottom:10px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .cat{background:var(--card2);border-radius:14px;padding:8px 4px;font-size:11.5px;text-align:center;line-height:1.25;border:2px solid transparent}
+  .cat span{display:block;font-size:22px;margin-bottom:2px}
+  .cat.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--card2))}
+  .field{display:flex;gap:8px;margin-bottom:10px}
+  .field input,.field select{flex:1;min-width:0;background:var(--card2);border:0;border-radius:12px;padding:11px 12px;font:inherit;color:var(--text);font-size:15px}
+  .lbl{font-size:12px;color:var(--muted);margin:0 2px 6px}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+  .pad button{background:var(--card2);border-radius:14px;padding:13px 0;font-size:22px;font-weight:600}
+  .pad button:active{background:var(--line)}
+  .save-btn{width:100%;padding:15px;border-radius:16px;background:var(--accent);color:#fff;font-size:17px;font-weight:700}
+  .save-btn:disabled{opacity:.4}
+  .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;
+         background:#111827;color:#fff;padding:11px 16px;border-radius:14px;font-size:14px;display:flex;gap:14px;align-items:center;
+         transition:.2s;z-index:20;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast button{color:var(--warn);font-weight:700}
+  .hdr-r{display:flex;align-items:center;gap:10px}
+  .gear{font-size:22px;width:40px;height:40px;border-radius:12px;background:var(--card)}
+  .page{position:fixed;inset:0;background:var(--bg);z-index:15;overflow-y:auto;transform:translateX(105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;
+        padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+  body.manage-open .page{transform:none;visibility:visible;transition:transform .25s ease}
+  .page-in{max-width:520px;margin:auto}
+  .page-hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .page-hd h1{font-size:20px}
+  .back{font-size:22px;width:40px;height:40px;border-radius:12px;background:var(--card)}
+  .mtabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none}
+  .mtabs button{flex:none;padding:8px 14px;border-radius:999px;background:var(--card);color:var(--muted);font-weight:600;font-size:14px}
+  .mtabs button.on{background:var(--text);color:var(--bg)}
+  .mrow{background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .mrow input,.mrow select{background:var(--card2);border:0;border-radius:10px;padding:9px 10px;color:var(--text);font:inherit;font-size:15px;min-width:0}
+  .mrow .grow{flex:1;min-width:120px}
+  .w-num{width:100px;text-align:right}.w-day{width:72px;text-align:center}.w-ico{width:48px;text-align:center}
+  .mbtn{padding:9px 14px;border-radius:10px;background:var(--inc);color:#fff;font-weight:600;font-size:14px}
+  .mbtn.mdel{background:var(--card2);color:var(--exp)}
+  .mrow label{display:flex;align-items:center;gap:4px}
+  .tok{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;align-items:center;padding:20px}
+  .tok .card{width:100%;max-width:480px;margin:auto}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap">
+<header>
+  <div><div class="muted sm" id="monthLbl"></div><h1>สวัสดี ปลั๊ก 👋</h1></div>
+  <div class="hdr-r"><div class="sync" id="sync">กำลังโหลด…</div><button class="gear" id="gear" aria-label="จัดการ">⚙️</button></div>
+</header>
+
+<section class="card hero">
+  <div class="muted sm">คงเหลือเดือนนี้</div>
+  <div class="big" id="net">–</div>
+  <div class="muted sm" id="netWork"></div>
+  <div class="row">
+    <div class="pill"><span class="muted sm">รายรับ</span><b class="inc" id="inc">–</b></div>
+    <div class="pill"><span class="muted sm">รายจ่าย</span><b class="exp" id="exp">–</b></div>
+    <div class="pill"><span class="muted sm">เก็บแล้ว</span><b class="save" id="sav">–</b></div>
+  </div>
+</section>
+
+<section class="card hidden" id="planCard">
+  <h2>📅 แผนเดือนนี้ <span class="muted sm" id="planLbl"></span></h2>
+  <div id="plan"></div>
+</section>
+
+<section class="card hidden" id="billCard">
+  <h2>🔔 บิลที่จะตัด <span class="muted sm">10 วันข้างหน้า</span></h2>
+  <div id="bills"></div>
+</section>
+
+<h2>⚡ กดทีเดียวบันทึกเลย</h2>
+<div class="chips" id="quick"></div>
+
+<section class="card" id="budgetCard">
+  <h2>งบเดือนนี้ <span class="muted sm" id="budgetHint"></span></h2>
+  <div id="budgets"></div>
+</section>
+
+<section class="card" id="goalCard">
+  <h2>เป้าหมาย</h2>
+  <div id="goals"></div>
+</section>
+
+<section class="card">
+  <h2>รายการล่าสุด <span class="muted sm">แตะรายการเพื่อลบ</span></h2>
+  <div id="recent"></div>
+</section>
+
+</div></div>
+
+<button class="fab" id="fab" aria-label="เพิ่มรายการ">+</button>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div class="seg" id="seg">
+    <button data-t="expense" class="on">รายจ่าย</button>
+    <button data-t="income">รายรับ</button>
+    <button data-t="transfer">🐷 เก็บเงิน</button>
+  </div>
+  <div class="amount" id="amount"><small>฿</small>0</div>
+  <div class="work" id="work"></div>
+
+  <div id="catBox"><div class="grid" id="cats"></div></div>
+  <div id="toBox" class="hidden">
+    <div class="lbl">เก็บเข้าบัญชี</div>
+    <div class="grid" id="toAccs"></div>
+  </div>
+
+  <div class="field"><input id="note" list="noteList" placeholder="รายละเอียด เช่น ข้าวแกง 3 อย่าง" autocomplete="off"></div>
+  <datalist id="noteList"></datalist>
+  <div class="field">
+    <input type="date" id="date">
+    <select id="method"></select>
+    <select id="account"></select>
+  </div>
+
+  <div class="pad" id="pad">
+    <button>1</button><button>2</button><button>3</button>
+    <button>4</button><button>5</button><button>6</button>
+    <button>7</button><button>8</button><button>9</button>
+    <button>.</button><button>0</button><button data-k="del">⌫</button>
+  </div>
+  <button class="save-btn" id="saveBtn" disabled>บันทึก</button>
+</div>
+
+<div class="page" id="manage">
+  <div class="page-in">
+    <div class="page-hd"><button class="back" id="mback" aria-label="กลับ">←</button><h1>⚙️ จัดการ</h1></div>
+    <div class="mtabs" id="mtabs"></div>
+    <div id="mbody"></div>
+  </div>
+</div>
+
+<div class="tok hidden" id="tokenBox"><div class="card"><h2>🔐 เชื่อมต่อข้อมูล</h2><div class="muted sm" id="tokenMsg"></div><div class="field" style="margin-top:12px"><input id="tokenIn" placeholder="วางรหัสลับที่นี่" autocomplete="off" autocapitalize="off" spellcheck="false"></div><button class="save-btn" id="tokenSave">เชื่อมต่อ</button></div></div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastBtn" class="hidden">เลิกทำ</button></div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => Math.round(n).toLocaleString('th-TH');
+  const TH_MONTH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const CACHE_KEY = 'moneyapp.v2';
+  let D = null;                                   // app data from server
+  let form = { type: 'expense', amount: '', category: '', toAccount: '' };
+  let pending = 0, toastTimer = null;
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+  /* ---------- cache (may be unavailable inside the Apps Script iframe) ---------- */
+  function loadCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { return null; } }
+  function saveCache(d) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {} }
+
+  /* ---------- server ---------- */
+  const IS_PWA = !(window.google && google.script && google.script.run);
+  const API_URL = 'https://script.google.com/macros/s/AKfycbw4BA3aASC48cRHm-wRHNgN_h3ZWJt2ptZU9lBIo7Kp4U23agtO6uco3a4bUFCM0FekmQ/exec';
+  const TOKEN_KEY = 'moneyapp.token';
+  const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };
+  function call(fn, arg) {
+    if (!IS_PWA) return new Promise((ok, fail) => {
+      const r = google.script.run.withSuccessHandler(ok).withFailureHandler(fail);
+      arg === undefined ? r[fn]() : r[fn](arg);
+    });
+    if (!getToken()) { askToken(); return Promise.reject(new Error('ยังไม่ได้ใส่รหัส')); }
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: getToken(), fn: fn, arg: arg === undefined ? null : arg }) })
+      .then((r) => r.json())
+      .then((j) => {
+        if (j.ok) return j.data;
+        if (j.error === 'UNAUTHORIZED') { askToken(true); throw new Error('รหัสไม่ถูกต้อง'); }
+        throw new Error(j.error);
+      });
+  }
+  function askToken(bad) {
+    $('tokenBox').classList.remove('hidden');
+    $('tokenMsg').textContent = bad ? 'รหัสไม่ถูกต้อง ลองวางใหม่อีกครั้ง' : 'ใส่รหัสลับครั้งเดียว: เปิดแอปเดิม → ⚙️ → อื่นๆ → แสดง / คัดลอก';
+  }
+  function setSync(t) { $('sync').textContent = t; }
+  function refresh() {
+    setSync('กำลังซิงก์…');
+    call('getAppData').then((d) => { D = d; saveCache(d); render(); setSync('ซิงก์แล้ว ✓'); })
+      .catch((e) => setSync('ออฟไลน์ · ' + e.message));
+  }
+
+  function workTime(amount) {
+    if (!D || !(amount > 0)) return '';
+    const mins = Math.round(amount / D.hourlyRate * 60);
+    const h = Math.floor(mins / 60), m = mins % 60;
+    return (h ? h + ' ชม. ' : '') + (m || !h ? m + ' นาที' : '');
+  }
+  const catOf = (name) => (D.categories.find((c) => c.name === name) || { icon: '📦' });
+
+  /* ---------- render home ---------- */
+  function render() {
+    if (!D) return;
+    const [y, m] = D.monthLabel.split('-');
+    $('monthLbl').textContent = TH_MONTH[+m - 1] + ' ' + (+y + 543);
+    const M = D.month, net = M.income - M.expense - M.saved;
+    $('net').textContent = '฿' + fmt(net);
+    $('net').style.color = net < 0 ? 'var(--exp)' : '';
+    $('inc').textContent = fmt(M.income);
+    $('exp').textContent = fmt(M.expense);
+    $('sav').textContent = fmt(M.saved);
+    $('netWork').textContent = M.expense ? 'รายจ่ายเดือนนี้ = ทำงาน ' + workTime(M.expense) : '';
+
+    // plan of the month
+    const P = D.plan;
+    $('planCard').classList.toggle('hidden', !P);
+    if (P) {
+      $('planLbl').textContent = (P.upcoming ? 'เริ่ม ' : '') + P.label;
+      const line = (ic, name, v) => v > 0 ? '<div class="budget"><div class="top"><span>' + ic + ' ' + name + '</span><b>' + fmt(v) + '</b></div></div>' : '';
+      $('plan').innerHTML = line('💳', 'ปิดหนี้ SEasyCash', P.debt) + line('🛟', 'เงินฉุกเฉิน', P.emergency) + line('💍', 'เงินแต่งงาน', P.wedding)
+        + (P.done ? '<div class="muted sm">✅ โอนครบแล้วเดือนนี้</div>'
+          : P.upcoming ? '<div class="muted sm">โอนวันที่ 1 หลังเงินเดือนเข้า</div>'
+          : '<button class="save-btn" data-plan="' + P.row + '">โอนแล้ว ✓ บันทึกให้เลย</button>');
+    }
+
+    // upcoming bills
+    const B = (D.bills || []).filter((x) => x.left <= 10);
+    $('billCard').classList.toggle('hidden', !B.length);
+    $('bills').innerHTML = B.map((x) => '<div class="budget"><div class="top"><span>' + esc(x.name) + '</span><span class="' + (x.left <= 2 ? 'exp' : 'muted') + '">' + fmt(x.amount) + ' · ' + (x.left === 0 ? 'วันนี้' : 'อีก ' + x.left + ' วัน') + '</span></div></div>').join('');
+
+    // quick add
+    $('quick').innerHTML = D.quick.map((q, i) =>
+      `<button class="chip" data-i="${i}">${catOf(q.category).icon} ${esc(q.note)} ${fmt(q.amount)}</button>`).join('');
+
+    // budgets: only categories with a budget, most-used first
+    const b = D.categories.filter((c) => c.type === 'expense' && c.budget > 0)
+      .map((c) => ({ c, spent: M.byCategory[c.name] || 0 }))
+      .sort((a, z) => z.spent / z.c.budget - a.spent / a.c.budget).slice(0, 6);
+    $('budgetCard').classList.toggle('hidden', !b.length);
+    const day = new Date().getDate(), dim = new Date(+y, +m, 0).getDate();
+    $('budgetHint').textContent = 'ผ่านไป ' + Math.round(day / dim * 100) + '% ของเดือน';
+    $('budgets').innerHTML = b.map(({ c, spent }) => {
+      const p = spent / c.budget, col = p >= 1 ? 'var(--exp)' : p >= .8 ? 'var(--warn)' : 'var(--inc)';
+      return `<div class="budget"><div class="top"><span>${c.icon} ${esc(c.name)}</span>
+        <span class="${p >= 1 ? 'exp' : 'muted'}">${fmt(spent)} / ${fmt(c.budget)}</span></div>
+        <div class="bar"><i style="width:${Math.min(p, 1) * 100}%;background:${col}"></i></div></div>`;
+    }).join('');
+
+    // goals
+    const g = D.goals.filter((x) => x.target > 0);
+    $('goalCard').classList.toggle('hidden', !g.length);
+    $('goals').innerHTML = g.map((x) => {
+      const p = Math.max(0, Math.min(x.current / x.target, 1));
+      return `<div class="budget"><div class="top"><span>${esc(x.name)}</span>
+        <span class="muted">${fmt(x.current)} / ${fmt(x.target)} · ${(p * 100).toFixed(1)}%</span></div>
+        <div class="bar"><i style="width:${p * 100}%;background:var(--save)"></i></div></div>`;
+    }).join('');
+
+    // recent
+    $('recent').innerHTML = D.recent.length ? D.recent.map((t) => {
+      const sign = t.type === 'income' ? '+' : t.type === 'transfer' ? '→' : '−';
+      const cls = t.type === 'income' ? 'inc' : t.type === 'transfer' ? 'save' : '';
+      const icon = t.type === 'transfer' ? '🐷' : catOf(t.category).icon;
+      const sub = t.type === 'transfer' ? `${esc(t.account)} → ${esc(t.toAccount)}` : esc(t.category);
+      const [yy, mm, dd] = t.date.split('-');
+      return `<div class="item" data-id="${esc(t.id)}"><div class="ico">${icon}</div>
+        <div class="mid"><div>${esc(t.note || t.category)}</div><div class="muted sm">${+dd} ${TH_MONTH[+mm - 1]} · ${sub}</div></div>
+        <div class="amt ${cls}">${sign}${fmt(t.amount)}</div><button class="del" data-del="${esc(t.id)}">ลบ</button></div>`;
+    }).join('') : '<div class="empty">ยังไม่มีรายการ กด + เพื่อเริ่มบันทึก</div>';
+
+    // form option lists
+    $('noteList').innerHTML = D.notes.map((n) => `<option value="${esc(n.note)}">`).join('');
+    $('method').innerHTML = D.methods.map((x) => `<option>${esc(x)}</option>`).join('');
+    $('account').innerHTML = D.accounts.map((a) => `<option>${esc(a.name)}</option>`).join('');
+  }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  /* ---------- save (optimistic) ---------- */
+  function submit(t) {
+    if (!D) return;
+    t.id = 'T' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    // optimistic update
+    const local = Object.assign({ date: today(), note: '', createdAt: Date.now() }, t);
+    D.recent.unshift(local);
+    if (local.date.slice(0, 7) === D.monthLabel) {
+      if (t.type === 'income') D.month.income += t.amount;
+      else if (t.type === 'expense') { D.month.expense += t.amount; D.month.byCategory[t.category] = (D.month.byCategory[t.category] || 0) + t.amount; }
+      else D.month.saved += t.amount;
+    }
+    render();
+    const extra = t.type === 'expense' ? ' · = ทำงาน ' + workTime(t.amount) : '';
+    toast('บันทึก ฿' + fmt(t.amount) + extra, () => remove(t.id));
+    pending++; setSync('กำลังบันทึก…');
+    call('addTransaction', t)
+      .then((d) => { pending--; if (!pending) { D = d; saveCache(d); render(); setSync('ซิงก์แล้ว ✓'); } })
+      .catch((e) => { pending--; toast('❌ บันทึกไม่สำเร็จ: ' + e.message); refresh(); });
+  }
+
+  function remove(id) {
+    D.recent = D.recent.filter((t) => t.id !== id); render();
+    setSync('กำลังลบ…');
+    call('deleteTransaction', id).then((d) => { D = d; saveCache(d); render(); setSync('ซิงก์แล้ว ✓'); toast('ลบแล้ว'); })
+      .catch((e) => { toast('❌ ลบไม่สำเร็จ: ' + e.message); refresh(); });
+  }
+
+  function toast(msg, undo) {
+    $('toastMsg').textContent = msg;
+    $('toastBtn').classList.toggle('hidden', !undo);
+    $('toastBtn').onclick = () => { $('toast').classList.remove('show'); undo && undo(); };
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').classList.remove('show'), undo ? 4500 : 2500);
+  }
+
+  /* ---------- add sheet ---------- */
+  const COLORS = { expense: 'var(--exp)', income: 'var(--inc)', transfer: 'var(--save)' };
+  function openSheet() {
+    if (!D) return toast('รอโหลดข้อมูลสักครู่…');
+    form = { type: 'expense', amount: '', category: '', toAccount: '' };
+    $('note').value = ''; $('date').value = today();
+    $('account').value = 'ใช้จ่าย';
+    setType('expense');
+    document.body.classList.add('sheet-open');
+  }
+  function closeSheet() { document.body.classList.remove('sheet-open'); $('note').blur(); }
+
+  function setType(t) {
+    form.type = t; form.category = ''; form.toAccount = '';
+    document.documentElement.style.setProperty('--accent', COLORS[t]);
+    [...$('seg').children].forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+    $('catBox').classList.toggle('hidden', t === 'transfer');
+    $('toBox').classList.toggle('hidden', t !== 'transfer');
+    $('method').classList.toggle('hidden', t === 'transfer');
+    $('cats').innerHTML = D.categories.filter((c) => c.type === t)
+      .map((c) => `<button class="cat" data-c="${esc(c.name)}"><span>${c.icon}</span>${esc(c.name)}</button>`).join('');
+    $('toAccs').innerHTML = D.accounts.filter((a) => a.name !== 'ใช้จ่าย')
+      .map((a) => `<button class="cat" data-a="${esc(a.name)}"><span>🐷</span>${esc(a.name)}</button>`).join('');
+    paint();
+  }
+
+  function paint() {
+    const n = parseFloat(form.amount) || 0;
+    $('amount').innerHTML = '<small>฿</small>' + (form.amount ? esc(form.amount.replace(/\B(?=(\d{3})+(?!\d))/g, ',')) : '0');
+    $('work').textContent = form.type === 'expense' && n ? '= ทำงาน ' + workTime(n) : '';
+    [...$('cats').children].forEach((b) => b.classList.toggle('on', b.dataset.c === form.category));
+    [...$('toAccs').children].forEach((b) => b.classList.toggle('on', b.dataset.a === form.toAccount));
+    const ready = n > 0 && (form.type === 'transfer' ? !!form.toAccount : !!form.category);
+    $('saveBtn').disabled = !ready;
+  }
+
+  /* ---------- events ---------- */
+  $('fab').onclick = openSheet;
+  $('scrim').onclick = closeSheet;
+  $('seg').onclick = (e) => { const b = e.target.closest('button'); if (b) setType(b.dataset.t); };
+  $('cats').onclick = (e) => { const b = e.target.closest('.cat'); if (b) { form.category = b.dataset.c; paint(); } };
+  $('toAccs').onclick = (e) => { const b = e.target.closest('.cat'); if (b) { form.toAccount = b.dataset.a; paint(); } };
+  $('pad').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    let a = form.amount;
+    if (b.dataset.k === 'del') a = a.slice(0, -1);
+    else if (b.textContent === '.') { if (!a.includes('.')) a = (a || '0') + '.'; }
+    else if (a.replace('.', '').length < 9 && !/\.\d\d$/.test(a)) a = (a === '0' ? '' : a) + b.textContent;
+    form.amount = a; paint();
+    if (navigator.vibrate) navigator.vibrate(8);
+  };
+  // picking a remembered note also picks its category
+  $('note').addEventListener('change', () => {
+    const hit = D.notes.find((n) => n.note === $('note').value);
+    if (hit && form.type === 'expense' && D.categories.some((c) => c.name === hit.category && c.type === 'expense')) { form.category = hit.category; paint(); }
+  });
+  $('saveBtn').onclick = () => {
+    const t = { type: form.type, amount: parseFloat(form.amount), date: $('date').value || today(),
+                note: $('note').value.trim(), account: $('account').value || 'ใช้จ่าย' };
+    if (form.type === 'transfer') t.toAccount = form.toAccount;
+    else { t.category = form.category; t.method = $('method').value; }
+    closeSheet(); submit(t);
+  };
+  $('quick').onclick = (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const q = D.quick[+b.dataset.i];
+    submit({ type: 'expense', amount: q.amount, category: q.category, note: q.note, date: today(), account: 'ใช้จ่าย', method: D.methods[0] });
+  };
+  $('recent').onclick = (e) => {
+    const del = e.target.closest('[data-del]');
+    if (del) return remove(del.dataset.del);
+    const it = e.target.closest('.item');
+    if (it) { document.querySelectorAll('.item.open').forEach((x) => x !== it && x.classList.remove('open')); it.classList.toggle('open'); }
+  };
+
+  $('plan').onclick = (e) => {
+    const b = e.target.closest('[data-plan]'); if (!b) return;
+    b.disabled = true; setSync('กำลังบันทึก…');
+    call('completePlanMonth', +b.dataset.plan)
+      .then((d) => { D = d; saveCache(d); render(); setSync('ซิงก์แล้ว ✓'); toast('บันทึกการโอนเดือนนี้แล้ว 🐷'); })
+      .catch((err) => { b.disabled = false; setSync('ซิงก์แล้ว ✓'); toast('❌ ' + err.message); });
+  };
+
+  /* ---------- manage page (v4) ---------- */
+  let M = null, mtab = 'cat';
+  const TABS = [['cat', 'งบหมวด'], ['rec', 'รายการประจำ'], ['acc', 'บัญชี / เป้า'], ['etc', 'อื่นๆ']];
+  const SAVE = { cat: 'saveCategory', rec: 'saveRecurring', acc: 'saveAccount', goal: 'saveGoal', set: 'saveSetting' };
+  const numIn = (f, v, ph, cls) => '<input class="' + (cls || 'w-num') + '" type="number" inputmode="decimal" data-f="' + f + '" placeholder="' + (ph || '') + '" value="' + (v === undefined || v === null ? '' : v) + '">';
+  const opt = (list, v) => list.map((x) => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+
+  function openManage() {
+    document.body.classList.add('manage-open');
+    if (!M) $('mbody').innerHTML = '<div class="empty">กำลังโหลด…</div>';
+    else renderManage();
+    call('getManageData').then((m) => { M = m; renderManage(); }).catch((e) => toast('❌ ' + e.message));
+  }
+  function closeManage() { document.body.classList.remove('manage-open'); refresh(); }
+
+  function renderManage() {
+    $('mtabs').innerHTML = TABS.map((t) => '<button data-t="' + t[0] + '" class="' + (t[0] === mtab ? 'on' : '') + '">' + t[1] + '</button>').join('');
+    let h = '';
+    if (mtab === 'cat') {
+      const sum = M.categories.filter((c) => c.type === 'expense').reduce((s, c) => s + c.budget, 0);
+      h += '<div class="lbl">งบรายจ่ายรวม ' + fmt(sum) + ' บาท/เดือน · แตะไอคอนหรือตัวเลขเพื่อแก้</div>';
+      h += M.categories.map((c) => '<div class="mrow" data-kind="cat" data-row="' + c.row + '"><input class="w-ico" data-f="icon" value="' + esc(c.icon) + '"><span class="grow">' + esc(c.name) + (c.type === 'income' ? ' <span class="muted sm">· รายรับ</span>' : '') + '</span>' + (c.type === 'expense' ? numIn('budget', c.budget, 'งบ') : '') + '</div>').join('');
+      h += '<div class="lbl" style="margin-top:16px">เพิ่มหมวดใหม่</div><div class="mrow" data-kind="cat" data-row="new"><input class="w-ico" data-f="icon" placeholder="🙂"><input class="grow" data-f="name" placeholder="ชื่อหมวด"><select data-f="type"><option value="expense">รายจ่าย</option><option value="income">รายรับ</option></select>' + numIn('budget', '', 'งบ') + '<button class="mbtn" data-add>เพิ่ม</button></div>';
+    } else if (mtab === 'rec') {
+      const cats = M.categories.filter((c) => c.type === 'expense').map((c) => c.name);
+      const total = M.recurring.filter((r) => r.active && r.category).reduce((s, r) => s + r.amount, 0);
+      const row = (r) => '<div class="mrow" data-kind="rec" data-row="' + (r.row || 'new') + '"><input class="grow" data-f="name" placeholder="ชื่อ เช่น Netflix" value="' + esc(r.name || '') + '">' + numIn('amount', r.amount, 'บาท') +
+        '<select data-f="category"><option value="">— ไม่ใช่รายจ่าย —</option>' + opt(cats, r.category) + '</select>' + numIn('day', r.day, 'วันที่', 'w-day') +
+        '<label class="sm"><input type="checkbox" data-f="active"' + (r.active ? ' checked' : '') + '> เปิดอยู่</label>' +
+        (r.row ? '<button class="mbtn mdel" data-delrec="' + r.row + '">ลบ</button>' : '<button class="mbtn" data-add>เพิ่ม</button>') + '</div>';
+      h += '<div class="lbl">รายจ่ายประจำที่เปิดอยู่ ' + fmt(total) + ' บาท/เดือน · ปิดติ๊กเมื่อยกเลิกแล้ว</div>';
+      h += M.recurring.map(row).join('') + '<div class="lbl" style="margin-top:16px">เพิ่มรายการประจำ</div>' + row({ active: true });
+    } else if (mtab === 'acc') {
+      h += '<div class="lbl">ยอดเงินตั้งต้นของแต่ละบัญชี (ณ วันเริ่มใช้แอป)</div>';
+      h += M.accounts.map((a) => '<div class="mrow" data-kind="acc" data-row="' + a.row + '"><span class="grow">' + esc(a.name) + '<br><span class="muted sm">คงเหลือตอนนี้ ' + fmt(a.balance) + '</span></span>' + numIn('opening', a.opening) + '</div>').join('');
+      h += '<div class="lbl" style="margin-top:16px">เป้าหมาย</div>';
+      h += M.goals.map((g) => '<div class="mrow" data-kind="goal" data-row="' + g.row + '"><span class="grow">' + esc(g.name) + '<br><span class="muted sm">ตอนนี้ ' + fmt(g.current) + '</span></span>' + numIn('target', g.target) + '</div>').join('');
+    } else {
+      h += '<div class="mrow" data-kind="set" data-row="1"><input type="hidden" data-f="key" value="hourlyRate"><span class="grow">ค่าแรงต่อชั่วโมง<br><span class="muted sm">ใช้คำนวณ "= ทำงานกี่ ชม."</span></span>' + numIn('value', M.hourlyRate) + '</div>';
+      if (!IS_PWA) h += '<div class="lbl" style="margin-top:16px">รหัสสำหรับแอป PWA (ห้ามส่งให้ใคร)</div><div class="mrow"><input class="grow" id="tokOut" readonly placeholder="กดปุ่มเพื่อแสดงรหัส"><button class="mbtn" id="tokShow">แสดง / คัดลอก</button></div>';
+      h += '<div class="lbl" style="margin-top:16px">ล้างข้อมูลทดสอบ (ใช้วันที่ 31 ธ.ค.)</div><div class="muted sm" style="margin:0 2px 10px">ลบทุกรายการที่ลงวันที่ก่อน 1 ม.ค. 2570 · ตอนนี้มี ' + M.testCount + ' รายการ · ลบแล้วกู้คืนไม่ได้</div>';
+      h += '<button class="save-btn" id="clearTest" style="background:var(--exp)"' + (M.testCount ? '' : ' disabled') + '>ล้างข้อมูลทดสอบ</button>';
+    }
+    $('mbody').innerHTML = h;
+  }
+
+  function collect(el) {
+    const o = { row: el.dataset.row === 'new' ? 0 : +el.dataset.row };
+    el.querySelectorAll('[data-f]').forEach((i) => { o[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value; });
+    return o;
+  }
+  function mcall(fn, arg, msg) {
+    setSync('กำลังบันทึก…');
+    return call(fn, arg).then((m) => { M = m; renderManage(); setSync('ซิงก์แล้ว ✓'); toast(msg || 'บันทึกแล้ว ✓'); })
+      .catch((e) => { setSync('ซิงก์แล้ว ✓'); toast('❌ ' + e.message); renderManage(); });
+  }
+
+  $('gear').onclick = openManage;
+  $('mback').onclick = closeManage;
+  $('mtabs').onclick = (e) => { const b = e.target.closest('button'); if (b) { mtab = b.dataset.t; renderManage(); } };
+  $('mbody').addEventListener('change', (e) => {
+    const r = e.target.closest('.mrow');
+    if (r && r.dataset.row !== 'new') mcall(SAVE[r.dataset.kind], collect(r));
+  });
+  $('mbody').addEventListener('click', (e) => {
+    if (e.target.closest('#tokShow')) {
+      return call('getApiToken').then((t) => {
+        const i = $('tokOut'); i.value = t; i.focus(); i.select();
+        try { navigator.clipboard.writeText(t).then(() => toast('คัดลอกรหัสแล้ว ✓'), () => toast('กดค้างที่รหัสเพื่อคัดลอก')); } catch (err) { toast('กดค้างที่รหัสเพื่อคัดลอก'); }
+      }).catch((err) => toast('❌ ' + err.message));
+    }
+    const add = e.target.closest('[data-add]');
+    if (add) { const r = add.closest('.mrow'); return mcall(SAVE[r.dataset.kind], collect(r), 'เพิ่มแล้ว ✓'); }
+    const del = e.target.closest('[data-delrec]');
+    if (del) return mcall('deleteRecurring', +del.dataset.delrec, 'ลบแล้ว');
+    const clr = e.target.closest('#clearTest');
+    if (clr) {
+      if (!clr.dataset.armed) { clr.dataset.armed = '1'; clr.textContent = 'แตะอีกครั้งเพื่อยืนยัน: ลบ ' + M.testCount + ' รายการ'; return; }
+      clr.disabled = true;
+      return mcall('clearTestData', undefined, 'ล้างข้อมูลทดสอบแล้ว ✓');
+    }
+  });
+
+  $('tokenSave').onclick = () => {
+    const t = $('tokenIn').value.trim();
+    if (t.length < 20) return toast('รหัสสั้นเกินไป');
+    try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {}
+    $('tokenIn').value = '';
+    $('tokenBox').classList.add('hidden');
+    refresh();
+  };
+
+  /* ---------- boot ---------- */
+  const cached = loadCache();
+  if (cached) { D = cached; render(); setSync('ข้อมูลล่าสุดในเครื่อง'); }
+  if (IS_PWA && !getToken()) askToken(); else refresh();
+  if (IS_PWA && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
