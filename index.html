@@ -291,7 +291,7 @@
     if (P) {
       $('planLbl').textContent = (P.upcoming ? 'เริ่ม ' : '') + P.label;
       const line = (ic, name, v) => v > 0 ? '<div class="budget"><div class="top"><span>' + ic + ' ' + name + '</span><b>' + fmt(v) + '</b></div></div>' : '';
-      $('plan').innerHTML = line('💳', 'ปิดหนี้ SEasyCash', P.debt) + line('🛟', 'เงินฉุกเฉิน', P.emergency) + line('💍', 'เงินแต่งงาน', P.wedding)
+      $('plan').innerHTML = line('💳', 'ปิดหนี้ SEasyCash', P.debt) + line('🛟', 'เงินฉุกเฉิน', P.emergency) + line('💍', 'เงินแต่งงาน', P.wedding) + line('✈️', 'เที่ยว (ลูกนัท)', P.travel)
         + (P.done ? '<div class="muted sm">✅ โอนครบแล้วเดือนนี้</div>'
           : P.upcoming ? '<div class="muted sm">โอนวันที่ 1 หลังเงินเดือนเข้า</div>'
           : '<button class="save-btn" data-plan="' + P.row + '">โอนแล้ว ✓ บันทึกให้เลย</button>');
