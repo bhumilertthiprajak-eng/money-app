@@ -21,7 +21,7 @@
   html,body{height:100%;overflow:hidden}
   #app{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .wrap{padding:calc(14px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));max-width:520px;margin:auto}
-  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
   .muted{color:var(--muted)} .sm{font-size:13px}
   header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
   header h1{font-size:22px} .sync{font-size:12px;color:var(--muted)}
@@ -52,10 +52,10 @@
        width:68px;height:68px;border-radius:50%;background:var(--exp);color:#fff;font-size:36px;
        box-shadow:0 10px 30px rgba(249,112,102,.45);z-index:5}
   /* sheet */
-  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.2s;z-index:9}
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.2s;z-index:19}
   .sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:auto;background:var(--card);border-radius:26px 26px 0 0;
-         padding:10px 16px calc(14px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;z-index:10;
-         max-height:94vh;overflow-y:auto}
+         padding:10px 16px calc(14px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;z-index:20;
+         max-height:calc(100dvh - env(safe-area-inset-top) - 8px);overflow-y:auto;overscroll-behavior:contain}
   body.sheet-open .scrim{opacity:1;pointer-events:auto} body.sheet-open .sheet{transform:none;visibility:visible;transition:transform .25s ease}
   .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
   .seg{display:flex;background:var(--card2);border-radius:14px;padding:4px;margin-bottom:12px}
@@ -69,7 +69,7 @@
   .cat span{display:block;font-size:22px;margin-bottom:2px}
   .cat.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--card2))}
   .field{display:flex;gap:8px;margin-bottom:10px}
-  .field input,.field select{flex:1;min-width:0;background:var(--card2);border:0;border-radius:12px;padding:11px 12px;font:inherit;color:var(--text);font-size:15px}
+  .field input,.field select{flex:1;min-width:0;background:var(--card2);border:0;border-radius:12px;padding:11px 12px;font:inherit;color:var(--text);font-size:16px}
   .lbl{font-size:12px;color:var(--muted);margin:0 2px 6px}
   .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
   .pad button{background:var(--card2);border-radius:14px;padding:13px 0;font-size:22px;font-weight:600}
@@ -78,30 +78,43 @@
   .save-btn:disabled{opacity:.4}
   .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;
          background:#111827;color:#fff;padding:11px 16px;border-radius:14px;font-size:14px;display:flex;gap:14px;align-items:center;
-         transition:.2s;z-index:20;white-space:nowrap}
+         transition:.2s;z-index:30;white-space:nowrap}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .toast button{color:var(--warn);font-weight:700}
   .hdr-r{display:flex;align-items:center;gap:10px}
   .gear{font-size:22px;width:40px;height:40px;border-radius:12px;background:var(--card)}
   .page{position:fixed;inset:0;background:var(--bg);z-index:15;overflow-y:auto;transform:translateX(105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;
-        padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+        padding:calc(14px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
   body.manage-open .page{transform:none;visibility:visible;transition:transform .25s ease}
   .page-in{max-width:520px;margin:auto}
   .page-hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}
   .page-hd h1{font-size:20px}
-  .back{font-size:22px;width:40px;height:40px;border-radius:12px;background:var(--card)}
+  .back{font-size:17px;font-weight:600;height:40px;padding:0 14px 0 8px;border-radius:12px;background:var(--card);color:var(--inc)}
   .mtabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none}
   .mtabs button{flex:none;padding:8px 14px;border-radius:999px;background:var(--card);color:var(--muted);font-weight:600;font-size:14px}
   .mtabs button.on{background:var(--text);color:var(--bg)}
   .mrow{background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .mrow input,.mrow select{background:var(--card2);border:0;border-radius:10px;padding:9px 10px;color:var(--text);font:inherit;font-size:15px;min-width:0}
+  .mrow input,.mrow select{background:var(--card2);border:0;border-radius:10px;padding:9px 10px;color:var(--text);font:inherit;font-size:16px;min-width:0}
   .mrow .grow{flex:1;min-width:120px}
   .w-num{width:100px;text-align:right}.w-day{width:72px;text-align:center}.w-ico{width:48px;text-align:center}
   .mbtn{padding:9px 14px;border-radius:10px;background:var(--inc);color:#fff;font-weight:600;font-size:14px}
   .mbtn.mdel{background:var(--card2);color:var(--exp)}
   .mrow label{display:flex;align-items:center;gap:4px}
-  .tok{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;align-items:center;padding:20px}
+  .tok{position:fixed;inset:0;z-index:35;background:var(--bg);display:flex;align-items:center;padding:20px}
   .tok .card{width:100%;max-width:480px;margin:auto}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:16;display:flex;align-items:flex-end;justify-content:space-around;
+          background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+          border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0}
+  .tab span{font-size:22px;line-height:1}
+  .tab.on{color:var(--text)}
+  .tab-add{flex:none;width:58px;height:58px;border-radius:50%;background:var(--exp);color:#fff;font-size:34px;line-height:1;margin:-26px 18px 0;
+           box-shadow:0 8px 22px rgba(249,112,102,.45);display:grid;place-items:center}
+  .sheet-hd{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;touch-action:none}
+  .sheet-hd b{font-size:16px}
+  .hd-btn{color:var(--accent);font-size:16px;font-weight:600;min-width:70px;text-align:left;padding:8px 0}
+  .hd-btn.r{text-align:right}
+  .grab{touch-action:none;padding:4px 0}
   .hidden{display:none!important}
 </style>
 </head>
@@ -153,11 +166,16 @@
 
 </div></div>
 
-<button class="fab" id="fab" aria-label="เพิ่มรายการ">+</button>
+<nav class="tabbar">
+  <button class="tab on" id="tabHome"><span>🏠</span>หน้าหลัก</button>
+  <button class="tab-add" id="fab" aria-label="เพิ่มรายการ">+</button>
+  <button class="tab" id="tabManage"><span>⚙️</span>จัดการ</button>
+</nav>
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet">
-  <div class="grab"></div>
+  <div class="grab" id="grab"></div>
+  <div class="sheet-hd" id="sheetHd"><button class="hd-btn" id="sheetCancel">ยกเลิก</button><b>เพิ่มรายการ</b><button class="hd-btn r" id="sheetSave">บันทึก</button></div>
   <div class="seg" id="seg">
     <button data-t="expense" class="on">รายจ่าย</button>
     <button data-t="income">รายรับ</button>
@@ -191,7 +209,7 @@
 
 <div class="page" id="manage">
   <div class="page-in">
-    <div class="page-hd"><button class="back" id="mback" aria-label="กลับ">←</button><h1>⚙️ จัดการ</h1></div>
+    <div class="page-hd"><button class="back" id="mback" aria-label="กลับ">‹ กลับ</button><h1>⚙️ จัดการ</h1></div>
     <div class="mtabs" id="mtabs"></div>
     <div id="mbody"></div>
   </div>
@@ -378,8 +396,18 @@
     $('account').value = 'ใช้จ่าย';
     setType('expense');
     document.body.classList.add('sheet-open');
+    pushUI('sheet');
   }
-  function closeSheet() { document.body.classList.remove('sheet-open'); $('note').blur(); }
+  function closeSheet(fromPop) {
+    if (!document.body.classList.contains('sheet-open')) return;
+    document.body.classList.remove('sheet-open'); $('note').blur(); $('sheet').style.transform = '';
+    if (!fromPop && history.state && history.state.ui === 'sheet') history.back();
+  }
+  function pushUI(name) { try { history.pushState({ ui: name }, ''); } catch (e) {} }
+  window.addEventListener('popstate', () => {
+    if (document.body.classList.contains('sheet-open')) closeSheet(true);
+    else if (document.body.classList.contains('manage-open')) closeManage(true);
+  });
 
   function setType(t) {
     form.type = t; form.category = ''; form.toAccount = '';
@@ -460,12 +488,19 @@
   const opt = (list, v) => list.map((x) => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
 
   function openManage() {
+    if (document.body.classList.contains('manage-open')) return;
     document.body.classList.add('manage-open');
+    pushUI('manage'); setTab('tabManage');
     if (!M) $('mbody').innerHTML = '<div class="empty">กำลังโหลด…</div>';
     else renderManage();
     call('getManageData').then((m) => { M = m; renderManage(); }).catch((e) => toast('❌ ' + e.message));
   }
-  function closeManage() { document.body.classList.remove('manage-open'); refresh(); }
+  function closeManage(fromPop) {
+    if (!document.body.classList.contains('manage-open')) return;
+    document.body.classList.remove('manage-open'); setTab('tabHome'); refresh();
+    if (!fromPop && history.state && history.state.ui === 'manage') history.back();
+  }
+  function setTab(id) { ['tabHome', 'tabManage'].forEach((t) => $(t).classList.toggle('on', t === id)); }
 
   function renderManage() {
     $('mtabs').innerHTML = TABS.map((t) => '<button data-t="' + t[0] + '" class="' + (t[0] === mtab ? 'on' : '') + '">' + t[1] + '</button>').join('');
@@ -543,6 +578,20 @@
     $('tokenBox').classList.add('hidden');
     refresh();
   };
+
+  // tab bar + sheet header
+  $('tabHome').onclick = () => { closeManage(); $('app').scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('tabManage').onclick = openManage;
+  $('sheetCancel').onclick = () => closeSheet();
+  $('sheetSave').onclick = () => { if (!$('saveBtn').disabled) $('saveBtn').click(); else toast('ใส่จำนวนเงินและเลือกหมวดก่อน'); };
+  // swipe down on the sheet header to close
+  (function () {
+    let y0 = null, dy = 0;
+    const start = (e) => { y0 = e.touches[0].clientY; dy = 0; $('sheet').style.transition = 'none'; };
+    const move = (e) => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); $('sheet').style.transform = 'translateY(' + dy + 'px)'; };
+    const end = () => { if (y0 === null) return; $('sheet').style.transition = ''; if (dy > 90) closeSheet(); else $('sheet').style.transform = ''; y0 = null; };
+    ['grab', 'sheetHd'].forEach((id) => { const el = $(id); el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchmove', move, { passive: true }); el.addEventListener('touchend', end); });
+  })();
 
   /* ---------- boot ---------- */
   const cached = loadCache();
